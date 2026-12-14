@@ -28,7 +28,7 @@ window.SITE = {
       "Chakiat Shipping Services Pvt. Ltd.",
       "Representing Regional Container Lines (RCL), Cochin"
     ],
-    portrait: "img/hero-portrait.png",          // cut-out photo, transparent background
+    portrait: "img/hero-portrait.webp",          // cut-out photo, transparent background
     backdropLogo: "img/company-logo-large.png"  // a larger PNG/SVG of the logo will look sharper
   },
 

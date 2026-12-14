@@ -49,6 +49,15 @@
       (ext ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>';
   }
 
+  // photos below the opening screen download only when they're scrolled near
+  var LAZY = ' loading="lazy" decoding="async"';
+
+  // clicking a photo opens it full size (js/lightbox.js)
+  function lb(group, index, caption, sub) {
+    return ' data-lightbox="' + group + '" data-index="' + index + '" data-caption="' + esc(caption) + '"' +
+      (sub ? ' data-sub="' + esc(sub) + '"' : '');
+  }
+
   var LINES =
     '<div class="lines"><div class="container{{px}}"><div class="row">' +
     '<div class="col-md-6 col-lg-4"></div>' +
@@ -92,20 +101,14 @@
     }).join('<br>'));
 
     var p = el('hero-portrait');
-    if (h.portrait) { p.src = h.portrait; p.alt = S.name || ''; } else remove('hero-portrait');
+    if (h.portrait) {
+      p.src = h.portrait; p.alt = S.name || '';
+      p.setAttribute('data-lightbox', 'portrait'); p.setAttribute('data-index', '0');
+      p.setAttribute('data-caption', S.name || ''); p.setAttribute('data-sub', h.role || '');
+    } else remove('hero-portrait');
 
     var logo = el('hero-backdrop-logo');
     if (h.backdropLogo) logo.src = h.backdropLogo; else remove('hero-backdrop');
-  }
-
-  function renderCompany() {
-    var c = S.company;
-    if (!c || !c.logo) return remove('company');
-    set('company-kicker', esc(c.kicker));
-    set('company-logo', link(c.link, '<img class="company-logo-img" alt="' + esc(c.logoAlt || '') + '" src="' + esc(c.logo) + '">'));
-    set('company-title', rich(c.title));
-    set('company-subtitle', rich(c.subtitle));
-    if (!c.kicker) remove('company-kicker');
   }
 
   function renderAbout() {
@@ -114,7 +117,7 @@
     set('about-years', '<span>' + esc(a.years) + '</span><span class="plus">+</span>');
     set('about-years-label', rich(a.yearsLabel));
     set('about-mission', rich(a.mission));
-    set('about-image', a.image ? '<img alt="' + esc(S.name) + '" class="w-100" src="' + esc(a.image) + '">' : '');
+    set('about-image', a.image ? '<img' + LAZY + lb('about', 0, S.name) + ' alt="' + esc(S.name) + '" class="w-100" src="' + esc(a.image) + '">' : '');
     if (!a.years) { set('about-years', ''); set('about-years-label', ''); }
     if (a.text) set('about-text', paras(a.text)); else remove('about-text');
     if (a.servicesHeading) set('about-services-heading', esc(a.servicesHeading)); else remove('about-services-heading');
@@ -133,7 +136,7 @@
     if (!s || (!s.heading && !has(s.skills))) return remove('specialization');
     set('spec-heading', rich(s.heading));
     if (s.image) {
-      set('spec-image', '<img alt="" class="w-100" src="' + esc(s.image) + '">');
+      set('spec-image', '<img' + LAZY + lb('leadership', 0, s.heading ? s.heading.replace(/\*/g, '') : '') + ' alt="" class="w-100" src="' + esc(s.image) + '">');
       set('spec-text', paras(s.text, 'pl-md-30px'));
     } else {
       // no photo: heading on the left, text on the right
@@ -161,8 +164,8 @@
     var p = S.projects;
     if (!p || !has(p.items)) return remove('works');
     set('works-heading', rich(p.heading));
-    set('works-carousel', p.items.map(function (w) {
-      var fig = '<figure class="hover"><img alt="' + esc(w.title) + '" class="img-responsive" src="' + esc(w.image) + '">' +
+    set('works-carousel', p.items.map(function (w, i) {
+      var fig = '<figure class="hover"><img' + LAZY + lb('gallery', i, w.title, w.category) + ' alt="' + esc(w.title) + '" class="img-responsive" src="' + esc(w.image) + '">' +
         '<figcaption><mark class="h3 my-0 text-white">' + esc(w.title) + '</mark><br>' +
         (w.category ? '<mark class="mt-2 category">' + esc(w.category) + '</mark>' : '') +
         '</figcaption></figure>';
@@ -172,7 +175,7 @@
 
   function expMedia(x) {
     return '<div class="media align-items-center">' +
-      (x.logo ? '<img alt="' + esc(x.company) + '" class="mr-4" src="' + esc(x.logo) + '">' : '') +
+      (x.logo ? '<img' + LAZY + ' alt="' + esc(x.company) + '" class="mr-4" src="' + esc(x.logo) + '">' : '') +
       '<div class="media-body"><h5 class="my-0">' + esc(x.role) + (x.company ? ',<br> <span class="text-body font-weight-normal">' + esc(x.company) + '</span>' : '') +
       '</h5></div></div>';
   }
@@ -207,11 +210,11 @@
     var t = S.testimonials;
     if (!t || !has(t.items)) return remove('testimonials');
     set('testimonials-heading', rich(t.heading));
-    set('testimonials-carousel', t.items.map(function (q) {
+    set('testimonials-carousel', t.items.map(function (q, i) {
       return '<div><div class="row align-items-center mx-0">' +
-        (q.photo ? '<div class="col-lg-6 col-xl-auto px-0 mr-xl-4" data-aos="blur"><img alt="' + esc(q.name) + '" class="w-100" src="' + esc(q.photo) + '"></div>' : '') +
+        (q.photo ? '<div class="col-lg-6 col-xl-auto px-0 mr-xl-4" data-aos="blur"><img' + LAZY + lb('testimonials', i, q.name, q.company) + ' alt="' + esc(q.name) + '" class="w-100" src="' + esc(q.photo) + '"></div>' : '') +
         '<div class="col-lg-6 col-xl-5 offset-xl-1 px-0 pl-lg-30px pl-xl-0 mt-5 mt-lg-0">' +
-        '<div class="quote mb-5"><img alt="" src="img/quote.png"></div>' +
+        '<div class="quote mb-5"><img' + LAZY + ' alt="" src="img/quote.png"></div>' +
         '<p class="mb-0">"' + esc(q.quote) + '"</p>' +
         '<h5 class="mt-4 mb-0">' + esc(q.name) + (q.company ? '<br> <span class="text-body font-weight-normal">' + esc(q.company) + '</span>' : '') + '</h5>' +
         '</div></div></div>';
@@ -221,7 +224,7 @@
   function renderPartners() {
     if (!has(S.partners)) return remove('partners');
     set('partners-row', S.partners.map(function (p, i) {
-      var img = '<img alt="' + esc(p.name) + '" src="' + esc(p.logo) + '">';
+      var img = '<img' + LAZY + ' alt="' + esc(p.name) + '" src="' + esc(p.logo) + '">';
       return '<div class="col-sm-auto my-4 my-lg-0" data-aos="fade-up"' + (i ? ' data-aos-delay="' + (i * 100) + '"' : '') + '>' +
         link(p.link, img) + '</div>';
     }).join(''));
@@ -232,7 +235,7 @@
     if (!j || !has(j.posts)) return remove('news');
     set('news-heading', rich(j.heading));
     set('news-posts', j.posts.map(function (p, i) {
-      var img = '<figure class="hover"><img alt="' + esc(p.title) + '" class="w-100" src="' + esc(p.image) + '"></figure>';
+      var img = '<figure class="hover"><img' + LAZY + lb('highlights', i, p.title, p.category) + ' alt="' + esc(p.title) + '" class="w-100" src="' + esc(p.image) + '"></figure>';
       var imgLinked = p.link ? link(p.link, img) : img;
       var title = '<h4 class="my-0 mb-2">' + link(p.link, esc(p.title)) + '</h4>' +
         '<p>' + (p.category ? '<span class="text-dark font-weight-bold">' + esc(p.category) + '</span>' + (p.date ? ' / ' : '') : '') + esc(p.date) + '</p>';
@@ -339,7 +342,6 @@
   /* ---------- go ---------- */
 
   renderHero();
-  renderCompany();
   renderAbout();
   renderSpecialization();
   renderProjects();
