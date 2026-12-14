@@ -29,9 +29,11 @@ The page title and the link-preview description are at the top of `index.html`.
 | `img/` | Photos and logo |
 | `fonts/` | Inter font (SIL Open Font License) |
 
-## Deploying on Netlify from GitHub
+## Deploying on Cloudflare
 
-1. In Netlify: **Add new project → Import an existing project**, then pick this repository.
-2. Leave the build command empty and set the publish directory to `.`
-   (`netlify.toml` already sets both).
+1. In Cloudflare: **Workers & Pages → Create → Import a repository**, then pick this repository.
+2. Leave the build command empty. Set the deploy command to `npx wrangler deploy`
+   (`wrangler.jsonc` serves the site root; `.assetsignore` keeps repo files out).
 3. Every push to the main branch then publishes automatically.
+
+Or from the terminal: `npx wrangler deploy`.

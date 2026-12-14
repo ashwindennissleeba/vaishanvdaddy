@@ -5,5 +5,5 @@ desktop.ini
 .vscode/
 .idea/
 
-# Netlify CLI
-.netlify/
+# Wrangler
+.wrangler/
